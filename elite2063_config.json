@@ -1,0 +1,64 @@
+{
+ "_note": "elite2063 driver config SAMPLE (HQ order 2026-12-07). tick_s: cycle seconds. allow_vampiric: spec 3 switch, default ON with the two-round / 40% abort protocol; laoda can turn it off in one key. xp_policy: C -- park at Lv20 (owner ruling 2026-12-07 21:18: 2063 is converted and parks at Lv20 like 1736/1737, his own burn segment pressing the level down; A = stop at Lv20 awaiting conversion is VOID for him, B = ride to the Lv21 park contradicts the park-20 ruling and stands only as HQ's 2026-12-08 temporary release). Policy C: Lv20 hunts normally; the >=80% hard line binds (no new elite + one alert frame per episode, STATE hardline_since booked); a pre-open cross gate reserves the whole fight's estimated xp (elite_xp_est, floored by the largest measured single-kill gain) and never lets a kill carry him over 100% -- Lv21 is never allowed; the burn segment itself is HQ-issued, the driver only stops and reports; progress back under 50% releases the stop with a recovered frame. elite_xp_est: per-elite-kill xp estimate for the cross gate, starting figure 800 -- the driver's measured maximum supersedes it upward as kills land. scan_posts: spec 1 posts he stands on (the hunt query centres on him) -- camp plaza, forest north, forest east mouth; HQ may adjust the two forest posts to the morning's measured ground without touching code. band_lo_under / band_hi_under: the elite band floats with his level (owner order 2026-12-08 21:17 -- his elite band is the L-2 caliber too; the old fixed floor 17 was L-3 at Lv20, a 75% drop tier): lo = level - band_lo_under (2), hi = level - band_hi_under (1); whether hi rises to his own level (band_hi_under 0) is the owner's to rule separately -- the key takes it in one edit and a configured 0 is honored. pack_target: spec 7 pack size (dish_2 wheat cake + corn_cake); a target, never a departure gate -- shortfall is logged by the rhythm lines, food <= 5 holds him home. fallback_trip_cap (.e28): the fallback hunt round-trip cap in tiles (out to the prey plus the walk back to the post), default 60 -- HQ may tune in one key. fallback_relocate_cost (.e29): the paid-hop price in coins when a fallback relocation rides a non-free waypoint (default 1, the standing one-hop paid caliber); the hop is judged against float_min -- after the hop his coins must still hold the float line, else he stands (FALLBACK RELOCATE FLOAT). escalate_walk_cap (.e30): the dry-stand escalation walks to a scan point within this many tiles before preferring travel (default 120). The float override (.e30,老大 2026-12-09 23:20): at AP >= 90% on a dry stand, relocation/escalation paid hops may breach float_min down to a hard floor of 5 coins after the hop (FLOAT OVERRIDE line). near_trip_cap: HQ set 170 live on 2026-12-10 night (the .e33 recovery to 100 priced the walk-out only; the night evidence re-widened it) -- the draft keeps 170. The same key is read by the chase leashes (_leash_out and the far-target guard) as a post-distance line. sweep_ap_cap (.e34, return-discipline item 4): a departure dry-sweep tour stops at this much AP spent on the outing (booked at the sweep start, reseeded at home / new day); at the cap a covered walk home is BOOKED, an uncoverable tank holds and regens -- a dry sweep never flips to a paid home by default. nc_ban_s (.e37): the NC ban window in seconds, default 7200 (2 hours) -- the day ban poisoned the whole map one elite at a time; a foe still in the scan face is never banned at all. approach_leg_max (.e37): approach legs are short legs straight at the foe neighbor tile, at most this many tiles (default 10); a refused leg drops the booking for an immediate re-scan/re-book, no segmented detour, no haul back to the post.",
+ "allow_vampiric": true,
+ "pack_target": 15,
+ "scan_posts": [
+  [
+   256,
+   307
+  ],
+  [
+   102,
+   256
+  ],
+  [
+   256,
+   205
+  ],
+  [
+   410,
+   256
+  ]
+ ],
+ "tick_s": 30,
+ "xp_policy": "C",
+ "elite_xp_est": 800,
+ "band_lo_under": 3,
+ "band_hi_under": -99,
+ "near_trip_cap": 170,
+ "approach_bleed_pct_per_tile": 0.5,
+ "approach_land_floor_pct": 45,
+ "approach_bleed_tolerance_pct": 10,
+ "float_min": 15,
+ "vamp_stepoff_max": 2,
+ "fallback_trip_cap": 60,
+ "fallback_relocate_cost": 1,
+ "escalate_walk_cap": 150,
+ "sweep_ap_cap": 100,
+ "nc_ban_s": 7200,
+ "approach_leg_max": 10,
+ "ban_ids": [
+  849756,
+  855454,
+  859777,
+  853573,
+  864393,
+  865872,
+  872469,
+  869381,
+  870087,
+  868230,
+  871596,
+  871651,
+  871720,
+  870740,
+  877346,
+  880221,
+  883232
+ ],
+ "return_threat_band": 6,
+ "return_detour_off": 24,
+ "bleed_evac_hp": 0.4,
+ "depart_ap_gate": 150,
+ "depart_ap_pct": 0.5
+}

@@ -1,0 +1,571 @@
+{
+ "_doc": "Dual-tracker loop parameters (draft v2, HQ completion order 2026-11-27). HQ edits this file; the script only reads it. enabled stays false until HQ deploys.",
+ "_todo": [
+  "kit_priority free-line tier: dish ids below are relay2's known strong/XP dishes -- HQ to confirm the kitchen's CURRENT free-line products (spirit-grain cake > soup > porridge) and replace the first tier with their dish ids.",
+  "bag_scatter_max=18 is a placeholder (stacks, dict-valued gear excluded by construction) -- HQ to set from a real strip run's bag read."
+ ],
+ "bag_scatter_max": 18,
+ "band_expand_to": 5,
+ "band_over": 2,
+ "band_under": 2,
+ "currency_goods": [
+  "coin_stone",
+  "merit_stone",
+  "crownseal",
+  "blessstone",
+  "bloodmoon_stone",
+  "chancestone",
+  "chiselstone",
+  "keystone",
+  "linkstone",
+  "moonstone",
+  "oraclestone",
+  "runestone",
+  "stormstone",
+  "voidstone",
+  "wakestone",
+  "whetstone",
+  "moltengold",
+  "molten_gold"
+ ],
+ "durability_floor": 0.5,
+ "dust_lock": 150,
+ "field_break_margin": 0.1,
+ "food_face": {
+  "_doc": "Heal face values (heal = face/300 x max HP). bread 21 (7%), corn_cake 30 (10%), stew 60 (20%) doc-verified; bone_broth 110 (37%), meat_pie 70 (23%), dish_22 80 (26.7%), dish_19 80, dish_21 80, dish_18 70, dish_20 60, dish_23 85, dish_25 60, dish_24 50 -- HQ 2026-11-27 05:21, wiki + relay2 notes aligned; null = untabled, eaten in priority order. Added 2026-12-01 (script desk config draft, HQ ticket): herb_loaf 80, tusk_broth 40, antler_soup 50, bear_cake 100 -- the wiki's own printed heal numbers (skill.md bread-dishes 'each 80, 80' for herb_loaf; wiki food pages 'heals 40 / 50 / 100'); spirit_cake is not a goods key -- it is dish_21 (bot.py HQ review 2026-11-29), already tabled. DISPUTED: corn_cake corrected 30 -> 10 in this draft -- skill.md 'fills 45, heals 10' and wiki 'heals 3%, 10 at the least' both say 10, the old 30 (10%) appears to misread the percent for the face; HQ to confirm or strike.",
+  "antler_soup": 50,
+  "bear_cake": 100,
+  "bone_broth": 110,
+  "bread": 21,
+  "corn_cake": 10,
+  "dish_18": 70,
+  "dish_19": 80,
+  "dish_20": 60,
+  "dish_21": 80,
+  "dish_22": 80,
+  "dish_23": 85,
+  "dish_24": 50,
+  "dish_25": 60,
+  "dish_9": null,
+  "feast": null,
+  "herb_loaf": 80,
+  "meat_pie": 70,
+  "stew": 60,
+  "tusk_broth": 40,
+  "veggie_soup": null,
+  "dish_2": 40
+ },
+ "gear_at": 0.15,
+ "heroes": {
+  "347": {
+   "cls": "tracker",
+   "ban_zones": [
+    [
+     250,
+     166,
+     15
+    ],
+    [
+     238,
+     441,
+     12
+    ],
+    [
+     195,
+     89,
+     25
+    ],
+    [
+     245,
+     54,
+     20
+    ],
+    [
+     340,
+     400,
+     20
+    ]
+   ],
+   "death_point": [
+    410,
+    256
+   ],
+   "death_ring": "FARM",
+   "p3_land_ring": "ruins",
+   "enabled": true,
+   "ban_ids": [
+    633002
+   ],
+   "exemptions": {},
+   "exemptions_active": false,
+   "farm_anchor": [
+    410,
+    170
+   ],
+   "farm_kinds": [
+    "goat",
+    "sheep",
+    "ram",
+    "tiger"
+   ],
+   "grade": "iron",
+   "level": 31,
+   "protect_hide": true,
+   "alt_anchors": [
+    [
+     242,
+     429
+    ]
+   ],
+   "verified_anchors": [
+    {
+     "at": [
+      206,
+      419
+     ],
+     "stock": 6,
+     "verified_at": 1796101200
+    },
+    {
+     "at": [
+      242,
+      429
+     ],
+     "stock": 5,
+     "verified_at": 1795864200
+    },
+    {
+     "at": [
+      332,
+      406
+     ],
+     "stock": 5,
+     "verified_at": 1795864200
+    },
+    {
+     "at": [
+      107,
+      341
+     ],
+     "stock": 7,
+     "verified_at": 1795864200
+    }
+   ],
+   "nest_loop": true,
+   "nest_pack": {
+    "bear_cake": 4,
+    "herb_loaf": 4,
+    "corn_cake": 10
+   },
+   "_nest_pack_note": "TEMP SWAP 2026-12-04 (HQ order, following the 350 precedent): antler_soup 2 -> bear_cake 2 (antler soup unproducible tonight, bear_cake stocked 13; bone_broth was 0) and bread 10 -> corn_cake 10 (bread at zero team-wide); revert both when supply recovers. SECOND SWAP 2026-12-04 22:17 (HQ relaying the boss ruling): tusk_broth 2 -> bear_cake +2 (total 4) -- tusk_broth is 0 on every fresh face (store 0; 389/1090/349 bags 0; only 350's own pack holds 2), so the spec slot is covered by bear_cake (heal face 100 vs tusk 40) until tusk production resumes; revert then.",
+   "nest_band_lo": -2,
+   "nest_band_hi": null,
+   "nest_priority": true,
+   "single_max": 130,
+   "return_reserve_frac": 0.25,
+   "departure_scan_anchor": false
+  },
+  "350": {
+   "cls": "tracker",
+   "single_max": 130,
+   "ban_zones": [
+    [
+     250,
+     166,
+     15
+    ],
+    [
+     409,
+     176,
+     18
+    ]
+   ],
+   "floor_under": 5,
+   "hard_open_once": true,
+   "death_point": [
+    436,
+    260
+   ],
+   "death_ring": "ruins",
+   "death_anchor": [
+    494,
+    256
+   ],
+   "death_stand": true,
+   "enabled": true,
+   "ban_ids": [
+    628455,
+    639792,
+    652210,
+    653675,
+    678450
+   ],
+   "exemptions": {},
+   "exemptions_active": false,
+   "farm_anchor": [
+    315,
+    105
+   ],
+   "farm_kinds": [
+    "polar",
+    "goat",
+    "sheep",
+    "ram",
+    "tiger"
+   ],
+   "grade": "gold",
+   "level": 34,
+   "protect_hide": false,
+   "alt_anchors": [
+    [
+     151,
+     125
+    ]
+   ],
+   "verified_anchors": [
+    {
+     "at": [
+      95,
+      207
+     ],
+     "stock": 2,
+     "verified_at": 1795881780
+    }
+   ],
+   "nest_loop": true,
+   "nest_pack": {
+    "antler_soup": 2,
+    "herb_loaf": 4,
+    "tusk_broth": 2,
+    "corn_cake": 10,
+    "bear_cake": 1
+   },
+   "_nest_pack_note": "Exemption CLOSED 2026-12-04 (HQ order): tusk_broth spec was 2->1 during the broth outage; warehouse restocked to 2, spec restored to 2. TEMP SWAP 2026-12-04 (HQ order): bread 10 -> corn_cake 10 while team bread is at zero (seed purchase awaiting the boss); revert to bread 10 when bread supply recovers.",
+   "nest_band_lo": -2,
+   "nest_band_hi": null,
+   "nest_priority": true,
+   "band_over": 0,
+   "depart_ap": 0.65
+  },
+  "1736": {
+   "mode": "levelup",
+   "ban_zones": [
+    [
+     375,
+     290,
+     25
+    ],
+    [
+     250,
+     166,
+     15
+    ]
+   ],
+   "park_level": 20,
+   "cls": "hunter",
+   "grade": "iron",
+   "level": 2,
+   "enabled": true,
+   "farm_anchor": [
+    285,
+    130
+   ],
+   "farm_kinds": [
+    "polar",
+    "ram",
+    "goat",
+    "sheep",
+    "tiger",
+    "wolf"
+   ],
+   "floor_under": 2,
+   "band_over": 0,
+   "ban_ids": [],
+   "alt_anchors": [],
+   "verified_anchors": [],
+   "nest_loop": true,
+   "nest_pack": {
+    "bear_cake": 4,
+    "corn_cake": 10
+   },
+   "nest_mode_file": true,
+   "death_point": [
+    465,
+    195
+   ],
+   "death_ring": "ashlands",
+   "death_anchor": [
+    465,
+    195
+   ],
+   "death_stand": true,
+   "p3_land_ring": "ashlands"
+  },
+  "1737": {
+   "mode": "levelup",
+   "ban_zones": [
+    [
+     375,
+     290,
+     25
+    ],
+    [
+     250,
+     166,
+     15
+    ]
+   ],
+   "park_level": 21,
+   "cls": "hunter",
+   "grade": "silver",
+   "level": 2,
+   "enabled": true,
+   "farm_anchor": [
+    305,
+    133
+   ],
+   "farm_kinds": [
+    "polar",
+    "ram",
+    "goat",
+    "sheep",
+    "tiger",
+    "wolf"
+   ],
+   "floor_under": 2,
+   "band_over": 0,
+   "ban_ids": [],
+   "alt_anchors": [],
+   "verified_anchors": [
+    {
+     "at": [
+      133,
+      254
+     ],
+     "stock": 1,
+     "verified_at": 1796455226
+    },
+    {
+     "at": [
+      133,
+      205
+     ],
+     "stock": 2,
+     "verified_at": 1796455226
+    },
+    {
+     "at": [
+      133,
+      295
+     ],
+     "stock": 5,
+     "verified_at": 1796455226
+    }
+   ],
+   "nest_loop": true,
+   "nest_pack": {
+    "bear_cake": 4,
+    "herb_loaf": 4,
+    "corn_cake": 10
+   },
+   "_nest_pack_note": "TEMP SWAP 2026-12-04 22:34 (HQ order, same as the 350/347 swaps): tusk_broth 2 -> bear_cake +2 (total 4) and bread 10 -> corn_cake 10 -- both tusk_broth and bread are out of supply tonight (tusk left only in 350's own pack, bread zero team-wide); revert when bread/tusk supply recovers.",
+   "death_point": [
+    465,
+    195
+   ],
+   "death_ring": "ashlands",
+   "death_anchor": [
+    465,
+    195
+   ],
+   "death_stand": true,
+   "p3_land_ring": "ashlands",
+   "party_force": false
+  },
+  "2008": {
+   "mode": "levelup",
+   "ban_zones": [
+    [
+     375,
+     290,
+     25
+    ],
+    [
+     250,
+     166,
+     15
+    ],
+    [
+     314,
+     145,
+     25
+    ],
+    [
+     211,
+     155,
+     12
+    ]
+   ],
+   "park_level": 21,
+   "cls": "hunter",
+   "grade": "gold",
+   "level": 6,
+   "enabled": true,
+   "farm_anchor": [
+    215,
+    158
+   ],
+   "farm_kinds": [
+    "boar",
+    "hog",
+    "fox",
+    "wolf",
+    "sheep",
+    "goat"
+   ],
+   "floor_under": 5,
+   "band_over": 0,
+   "ban_ids": [],
+   "alt_anchors": [],
+   "verified_anchors": [],
+   "single_max": 60,
+   "departure_scan_anchor": false,
+   "depart_ap": 0.6
+  },
+  "2009": {
+   "mode": "levelup",
+   "ban_zones": [
+    [
+     375,
+     290,
+     25
+    ],
+    [
+     250,
+     166,
+     15
+    ],
+    [
+     153,
+     291,
+     10
+    ],
+    [
+     356,
+     256,
+     12
+    ]
+   ],
+   "park_level": 21,
+   "cls": "hunter",
+   "grade": "iron",
+   "level": 3,
+   "enabled": true,
+   "farm_anchor": [
+    230,
+    310
+   ],
+   "farm_kinds": [
+    "boar",
+    "hog",
+    "fox"
+   ],
+   "floor_under": 3,
+   "band_over": 0,
+   "fox7_exception": false,
+   "ban_ids": [],
+   "alt_anchors": [],
+   "verified_anchors": [],
+   "depart_ap": 0.6
+  }
+ },
+ "keep_goods": [
+  "bread",
+  "corn_cake",
+  "stew",
+  "meat_pie",
+  "bone_broth",
+  "veggie_soup",
+  "feast",
+  "dish_9",
+  "dish_18",
+  "dish_20",
+  "dish_21",
+  "dish_25",
+  "dish_22",
+  "dish_30",
+  "dish_2"
+ ],
+ "kit_pieces": 6,
+ "kit_priority": {
+  "_doc": "Departure kit draw order, best first: free-line dishes, then strong heals, then staples. Food is a preference, never a gate.",
+  "free_line": [
+   "dish_25",
+   "dish_9",
+   "dish_21",
+   "dish_18",
+   "dish_20"
+  ],
+  "staples": [
+   "bread",
+   "corn_cake"
+  ],
+  "strong_heal": [
+   "stew",
+   "meat_pie",
+   "bone_broth",
+   "veggie_soup",
+   "feast"
+  ]
+ },
+ "kit_priority_flat": [
+  "dish_25",
+  "dish_9",
+  "dish_21",
+  "dish_18",
+  "dish_20",
+  "stew",
+  "meat_pie",
+  "bone_broth",
+  "bear_cake",
+  "herb_loaf",
+  "antler_soup",
+  "tusk_broth",
+  "veggie_soup",
+  "feast",
+  "bread",
+  "corn_cake"
+ ],
+ "p3_provoke_after_s": 120,
+ "p3_round_cap_s": 900,
+ "p3_wait_s": 900,
+ "ring_ambiguity_tiles": 15,
+ "strip_at": 0.8,
+ "tick_s": 30,
+ "scan_window_levels": 3,
+ "step_out_max": 60,
+ "candidate_max": 90,
+ "pending_give_up_s": 300,
+ "eat_back_at": 0.7,
+ "eat_back_to": 0.85,
+ "kit_small_min": 2,
+ "kit_small_face_max": 30,
+ "wounded_cool_s": 300,
+ "depart_hp": 0.95,
+ "depart_ap": 0.9,
+ "recall_ap_reserve": 8,
+ "dry_grace_s": 600,
+ "live_point_max_age_s": 7200,
+ "migrate_max_dist": 120,
+ "engage_max_shots": 5,
+ "nest_burn_roster": [
+  1737,
+  1736
+ ],
+ "scarcity_dry_s": 2700,
+ "hq_cap_override": {},
+ "price_frac_override": {
+  "350": 0.83,
+  "347": 0.6
+ }
+}
