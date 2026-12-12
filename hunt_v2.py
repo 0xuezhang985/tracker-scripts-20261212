@@ -14,7 +14,10 @@ The rules, in order (the owner, 2026-12-12):
   3. Nests: a nest in its band near the hero is fought (round by round).
   4. Otherwise ordinary creatures, where they stand thickest: the hero's
      own spot if it is thick enough, else the thickest spot among the
-     posts (waypoints of the band's rings, his anchors).
+     posts (waypoints of the band's rings, his anchors). In it, the one
+     with the fewest others round it, struck the moment he gets there
+     (an idle hero is fallen on by every creature within 3 tiles); none
+     in reach, on to the next post.
   5. Free waypoints first: the east waypoint is always free, the other
      sides while today's free trips last, home while its free trips last;
      a paid hop only with hunt_v2.paid_hops on.
@@ -24,6 +27,9 @@ The rules, in order (the owner, 2026-12-12):
 import time
 
 import tracker_loop as T
+
+# Defaults; tracker_loop_config.json may override any of them in a
+# "hunt_v2": {...} block (and per hero in heroes.<id>.hunt_v2).
 
 DEFAULTS = {
     'heroes': [347, 350],
@@ -41,6 +47,7 @@ DEFAULTS = {
     # thickness
     'dense_r': 14,         # radius counted round a spot
     'dense_here': 5,       # this many in band round the hero: hunt here
+    'crowd_cost': 15,      # tiles a creature standing by the target costs
     'scan_ttl_s': 90,      # a post's count is trusted this long
     # fighting
     'rounds': 3,
@@ -284,7 +291,8 @@ def post_mobs(at):
     if hit and time.time() - hit[0] < cfg()['scan_ttl_s']:
         return hit[1]
     r = T.call('GET', '/world/state?at=%d,%d' % at, tries=1) or {}
-    mobs = [{'id': mb.get('id'), 'level': mb.get('lvl'), 'x': mb.get('x'),
+    mobs = [{'id': mb.get('id'), 'kind': mb.get('kind'),
+             'level': mb.get('lvl'), 'x': mb.get('x'),
              'y': mb.get('y'), 'nest': mb.get('nest'),
              'boss': mb.get('boss'), 'elite': mb.get('elite')}
             for mb in r.get('mobs') or [] if mb.get('x') is not None]
@@ -423,6 +431,14 @@ def fight(uid, hs, m, c):
     if cheb((m['x'], m['y']), (f['x'], f['y'])) > 1:
         m = T.walk_to(uid, (f['x'], f['y']), arrive_r=1,
                       why='v2 to %s %s' % (f['what'], f['id'])) or m
+    left = len(n['creatures']) if f['what'] == 'nest' else 1
+    if crosses(m, fight_xp(m, f.get('level') or m.get('level') or 1,
+                           f['what'] == 'elite', left, c['xp_bonus']),
+               c['cap_line']):
+        log(uid, 'the rest of %s %s could level him -- broken off'
+            % (f['what'], f['id']))
+        hs['v2_fight'] = None
+        return False
     body = {'action': 'attack', 'target': f['id'], 'rounds': c['rounds']}
     if f['what'] == 'nest':
         body['nest'] = True
@@ -535,43 +551,86 @@ def pick(uid, hs, m, c):
                len(foes)))
         book(hs, 'nest', f, nest=n.get('id'))
         return 'nest'
-    # 3. ordinary creatures, the thickest
+    # 3. ordinary creatures, where they stand thickest; the one to strike
+    # is the one with the fewest others round it, and it is struck the
+    # moment the hero gets there: an idle hero is fallen on by every
+    # creature within 3 tiles (AGGRO), so it never stands in a clump
     lo, hi = band(m, c['normal_below'], c['normal_above'])
+    if crosses(m, fight_xp(m, hi, False, 1, bonus), line):
+        return None
+    ok = lambda x: (plain(x) and not x.get('elite') and in_band(x, lo, hi)
+                    and str(x.get('id')) not in sk
+                    and not T._in_ban_zone(uid, (x['x'], x['y'])))
     r = T.call('GET', '/world/hunt?unit=%s&min=%d&max=%d&limit=20'
                % (uid, lo, hi), tries=1) or {}
-    near = [x for x in r.get('creatures') or [] if plain(x)
-            and not x.get('elite') and str(x.get('id')) not in sk
-            and not T._in_ban_zone(uid, (x['x'], x['y']))]
-    if near and not crosses(m, fight_xp(m, hi, False, 1, bonus), line):
-        n_here = sum(1 for x in near if cheb(me_at, (x['x'], x['y']))
-                     <= c['dense_r'])
-        target = min(near, key=lambda x: cheb(me_at, (x['x'], x['y'])))
-        if n_here >= c['dense_here'] \
-                or cheb(me_at, (target['x'], target['y'])) <= 3:
-            book(hs, 'normal', target)
-            return 'normal'
-    # sparse here: the thickest post
-    spot = None
-    for p in posts(uid, m, lo, hi):
-        n, at = thickest(post_mobs(p), lo, hi, c['dense_r'], sk)
-        if not at:
-            continue
-        tiles, _ = route(m, at, c)
-        if tiles > c['normal_reach']:
-            continue
-        score = n / (1.0 + tiles / 60.0)
-        if not spot or score > spot[0]:
-            spot = (score, n, at, tiles)
-    if spot and cheb(me_at, spot[2]) > c['dense_r'] // 2:
-        log(uid, 'thickest spot %s,%s: %d in Lv%d-%d (%d tiles)'
-            % (spot[2][0], spot[2][1], spot[1], lo, hi, spot[3]))
-        go(uid, m, spot[2], c, 'thick spot')
-        return 'move'
-    if near:
-        target = min(near, key=lambda x: cheb(me_at, (x['x'], x['y'])))
+    near = [x for x in r.get('creatures') or [] if ok(x)]
+    crowd_src = list(post_mobs(me_at))
+    cands = [x for x in near if cheb(me_at, (x['x'], x['y'])) <= c['dense_r']]
+    if len(cands) < c['dense_here']:
+        spot = None
+        for p in posts(uid, m, lo, hi):
+            mobs = [x for x in post_mobs(p) if ok(x)]
+            n, at = thickest(mobs, lo, hi, c['dense_r'], sk)
+            if not at:
+                continue
+            tiles, _ = route(m, at, c)
+            if tiles > c['normal_reach']:
+                continue
+            score = n / (1.0 + tiles / 60.0)
+            if not spot or score > spot[0]:
+                spot = (score, n, at, tiles, p)
+        if spot and spot[1] > len(cands):
+            log(uid, 'thickest spot %s,%s: %d in Lv%d-%d (%d tiles)'
+                % (spot[2][0], spot[2][1], spot[1], lo, hi, spot[3]))
+            crowd_src += post_mobs(spot[4])
+            cands = [x for x in post_mobs(spot[4]) if ok(x)
+                     and cheb(spot[2], (x['x'], x['y'])) <= c['dense_r']]
+    if not cands:
+        cands = near
+    if cands:
+        target = calmest(m, cands, crowd_src, c)
+        log(uid, 'strike %s Lv%s at %s,%s (%d others within 4)'
+            % (target['id'], target['level'], target['x'], target['y'],
+               crowd(target, crowd_src, m)))
         book(hs, 'normal', target)
+        if cheb(me_at, (target['x'], target['y'])) > 1:
+            go(uid, m, (target['x'], target['y']), c, 'to %s' % target['id'])
         return 'normal'
+    # nothing in reach: on to the next post, never standing about
+    ps = [p for p in posts(uid, m, lo, hi)[1:]
+          if route(m, p, c)[0] <= c['normal_reach']
+          and cheb(me_at, p) > c['dense_r']]
+    if ps:
+        i = (hs.get('v2_post') or 0) % len(ps)
+        hs['v2_post'] = i + 1
+        log(uid, 'nothing in Lv%d-%d near -- on to post %s,%s'
+            % (lo, hi, ps[i][0], ps[i][1]))
+        go(uid, m, ps[i], c, 'next post')
+        return 'move'
     return None
+
+
+def crowd(x, mobs, m):
+    """The creatures round x (4 tiles) that could fall on the hero beside
+    it: not x, not a nest's, not 5 or more levels under him."""
+    floor = (m.get('level') or 1) - 5
+    seen = set()
+    n = 0
+    for y in mobs:
+        k = str(y.get('id'))
+        if k == str(x.get('id')) or k in seen or y.get('nest') is not None:
+            continue
+        seen.add(k)
+        if (y.get('level') or 0) > floor \
+                and cheb((x['x'], x['y']), (y['x'], y['y'])) <= 4:
+            n += 1
+    return n
+
+
+def calmest(m, cands, mobs, c):
+    """The target cheapest by the route plus crowd_cost a neighbour."""
+    return min(cands, key=lambda x: route(m, (x['x'], x['y']), c)[0]
+               + c['crowd_cost'] * crowd(x, mobs, m))
 
 
 def phase_p1(uid):
@@ -640,10 +699,13 @@ def phase_p1(uid):
         return
     # 4. the next target
     m = T.me(uid) or m
-    did = pick(uid, hs, m, c)
-    T.save_state()
-    if did in ('elite', 'nest', 'normal'):
+    for _ in range(2):          # a post reached is looked round at once
+        did = pick(uid, hs, m, c)
+        T.save_state()
         m = T.me(uid) or m
+        if did != 'move':
+            break
+    if did in ('elite', 'nest', 'normal'):
         fight(uid, hs, m, c)
         T.save_state()
     elif did is None:

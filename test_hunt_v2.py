@@ -218,8 +218,40 @@ class PickTest(Base):
                                  'x': 430, 'y': 280}],
                           state=thick))
         hs = T.STATE['heroes']['347']
+        self.assertEqual(H.pick(347, hs, f.m, H.cfg(347)), 'normal')
+        # the clump's end, not its middle, and he walks to its side
+        self.assertEqual(hs['v2_fight']['id'], 100)
+        self.assertEqual(f.walks[-1], (300, 140))
+
+    def test_the_lone_one_before_the_clump(self):
+        clump = [{'id': 100 + i, 'lvl': 31, 'x': 420 + i, 'y': 256}
+                 for i in range(6)]
+        lone = [{'id': 7, 'lvl': 31, 'x': 410, 'y': 270}]
+        f = self.use(Fake(hero(x=410, y=256, ring='highlands'),
+                          hunt=[{'id': 100 + i, 'kind': 'goat', 'level': 31,
+                                 'x': 420 + i, 'y': 256} for i in range(6)]
+                          + [{'id': 7, 'kind': 'goat', 'level': 31,
+                              'x': 410, 'y': 270}],
+                          state=clump + lone))
+        hs = T.STATE['heroes']['347']
+        self.assertEqual(H.pick(347, hs, f.m, H.cfg(347)), 'normal')
+        self.assertEqual(hs['v2_fight']['id'], 7)
+
+    def test_struck_the_moment_he_arrives(self):
+        f = self.use(Fake(hero(x=410, y=256, ring='highlands'),
+                          hunt=[{'id': 1, 'kind': 'goat', 'level': 31,
+                                 'x': 430, 'y': 256}]))
+        H.phase_p1(347)
+        kinds = [a['action'] for a in f.acts]
+        self.assertEqual(kinds[-1], 'attack')
+        self.assertEqual(f.walks[-1], (430, 256))
+
+    def test_dry_moves_on_to_another_post(self):
+        T.CFG['heroes']['347'] = {'farm_anchor': [380, 200]}
+        f = self.use(Fake(hero(x=410, y=256, ring='highlands')))
+        hs = T.STATE['heroes']['347']
         self.assertEqual(H.pick(347, hs, f.m, H.cfg(347)), 'move')
-        self.assertEqual(f.walks[-1], (303, 140))
+        self.assertEqual(f.walks[-1], (380, 200))
 
 
 class PhaseTest(Base):
@@ -236,6 +268,22 @@ class PhaseTest(Base):
         H.phase_p1(347)
         self.assertIn({'action': 'attack', 'target': 9, 'rounds': 3}, f.acts)
         self.assertIsNone(T.STATE['heroes']['347']['v2_fight'])
+
+    def test_nest_broken_off_when_the_rest_could_level(self):
+        m = hero(xp=33000, x=420, y=250, ring='highlands')   # 92%
+        m['around']['things'] = [{'type': 'nest', 'id': 44, 'kind': 'ram',
+                                  'level': 32, 'x': 420, 'y': 250,
+                                  'dist': 0, 'standing': 4,
+                                  'creatures': [{'id': 441, 'level': 32},
+                                                {'id': 442}, {'id': 443},
+                                                {'id': 444}]}]
+        f = self.use(Fake(m))
+        hs = T.STATE['heroes']['347']
+        hs['v2_fight'] = {'what': 'nest', 'id': 441, 'x': 420, 'y': 250,
+                          'level': 32, 'nest': 44, 'tries': 0}
+        self.assertFalse(H.fight(347, hs, f.m, H.cfg(347)))
+        self.assertIsNone(hs['v2_fight'])
+        self.assertFalse(f.acts)
 
     def test_camp_packs_food_and_departs(self):
         f = self.use(Fake(hero(), store={'bread': 30, 'stew': 5,
