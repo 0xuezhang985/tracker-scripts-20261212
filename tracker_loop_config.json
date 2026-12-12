@@ -567,5 +567,35 @@
  "price_frac_override": {
   "350": 0.83,
   "347": 0.6
+ },
+ "hunt_v2": {
+  "_doc": "New hunting phase (hunt_v2.py, started by tracker_v2.py) for the heroes listed. Elites first (level-elite_below .. level+elite_above), then nests (level-nest_below .. +nest_above), then ordinary creatures (level-normal_below .. +normal_above) at the thickest spot. Free waypoints first (east always free, other sides and home while free_left lasts); paid_hops false never pays. At camp every food the tribe store holds is packed, pack_each of each kind, pack_total in all. No fight is opened whose xp estimate (xp_bonus assumed until measured) would pass cap_line; the P2/P3 shed starts when the progress plus the biggest one fight reaches strip_at. on false = the old P1.",
+  "on": true,
+  "heroes": [347, 350],
+  "elite_below": 5,
+  "elite_above": 0,
+  "nest_below": 2,
+  "nest_above": 1,
+  "normal_below": 2,
+  "normal_above": 2,
+  "elite_reach": 160,
+  "nest_reach": 60,
+  "normal_reach": 120,
+  "dense_r": 14,
+  "dense_here": 5,
+  "rounds": 3,
+  "elite_hp": 0.9,
+  "eat_at": 0.6,
+  "eat_to": 0.9,
+  "retreat_hp": 0.3,
+  "depart_hp": 0.9,
+  "depart_ap": 0.6,
+  "home_ap": 30,
+  "pack_each": 10,
+  "pack_total": 40,
+  "paid_hops": false,
+  "hop_saves": 25,
+  "xp_bonus": 0.35,
+  "cap_line": 0.97
  }
 }
